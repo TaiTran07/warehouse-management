@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Nhật ký kho{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Nhật ký kho</h1><p>Lịch sử biến động nhập, xuất và điều chỉnh tồn kho.</p></div></div>
+<div class="panel-card">
+  <form class="row g-2 mb-3">
+    <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo sản phẩm, ghi chú, tham chiếu"></div>
+    <div class="col-md-3"><select class="form-select" name="type"><option value="">Tất cả loại giao dịch</option>{% for value, label in types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div>
+  </form>
+  <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Thời gian</th><th>Sản phẩm</th><th>Kho</th><th>Loại</th><th>SL</th><th>Sau giao dịch</th><th>Tham chiếu</th></tr></thead><tbody>{% for row in page_obj %}<tr><td>{{ row.created_at|date:'d/m/Y H:i' }}</td><td>{{ row.product.name }}</td><td>{{ row.warehouse.name }}</td><td>{{ row.get_movement_type_display }}</td><td>{{ row.quantity }}</td><td>{{ row.balance_after }}</td><td>{{ row.note }}</td></tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-5">Chưa có nhật ký kho.</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

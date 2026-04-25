@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Người dùng{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Quản lý người dùng</h1><p>Duyệt, khóa và phân quyền tài khoản trong hệ thống.</p></div></div>
+<div class="panel-card">
+  <form class="row g-2 mb-3">
+    <div class="col-md-5"><input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo tên, username, email"></div>
+    <div class="col-md-3">
+      <select class="form-select" name="role">
+        <option value="">Tất cả vai trò</option>
+        {% for value, label in roles %}
+          <option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table align-middle table-hover">
+      <thead><tr><th>Tài khoản</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+      <tbody>
+        {% for user in page_obj %}
+        <tr>
+          <td>
+            <strong>{{ user.username }}</strong>
+            <div class="small text-muted">{{ user.get_full_name }}</div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.get_role_display }}</td>
+          <td>
+            {% if user.is_approved %}<span class="badge text-bg-success">Đã duyệt</span>{% else %}<span class="badge text-bg-warning">Chưa duyệt</span>{% endif %}
+            {% if not user.is_active %}<span class="badge text-bg-danger">Bị khóa</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-primary" href="{% url 'accounts:user_update' user.pk %}">Sửa</a>
+            <form class="d-inline" method="post" action="{% url 'accounts:user_toggle_approval' user.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-dark">Duyệt / khóa</button></form>
+          </td>
+        </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-5">Không có dữ liệu người dùng.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

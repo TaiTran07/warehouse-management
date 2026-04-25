@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Phiếu xuất{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Phiếu xuất kho</h1><p>Kiểm soát xuất hàng cho khách hàng hoặc bộ phận nội bộ.</p></div><a class="btn btn-primary" href="{% url 'inventory:issue_create' %}">Tạo phiếu xuất</a></div>
+<div class="panel-card">
+  <form class="row g-2 mb-3">
+    <div class="col-md-5"><input class="form-control" type="text" name="q" value="{{ q }}" placeholder="Tìm mã phiếu hoặc khách hàng"></div>
+    <div class="col-md-3"><select class="form-select" name="status"><option value="">Mọi trạng thái</option>{% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div>
+  </form>
+  <div class="table-responsive"><table class="table align-middle table-hover"><thead><tr><th>Mã phiếu</th><th>Khách hàng</th><th>Kho</th><th>Ngày xuất</th><th>Trạng thái</th><th>Tổng tiền</th><th class="text-end">Thao tác</th></tr></thead><tbody>{% for issue in page_obj %}<tr><td>{{ issue.code }}</td><td>{{ issue.customer.name }}</td><td>{{ issue.warehouse.name }}</td><td>{{ issue.issue_date|date:'d/m/Y' }}</td><td><span class="badge {% if issue.status == 'confirmed' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ issue.get_status_display }}</span></td><td>{{ issue.total_amount }}</td><td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'inventory:issue_detail' issue.pk %}">Xem</a></td></tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-5">Chưa có phiếu xuất.</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Hàng sắp hết{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Danh sách hàng sắp hết</h1><p>Sản phẩm có tồn hiện tại nhỏ hơn hoặc bằng mức tối thiểu.</p></div></div>
+<div class="panel-card"><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>SKU</th><th>Sản phẩm</th><th>Tồn hiện tại</th><th>Mức tối thiểu</th><th>Trạng thái</th></tr></thead><tbody>{% for product in page_obj %}<tr><td>{{ product.sku }}</td><td>{{ product.name }}</td><td>{{ product.current_stock }}</td><td>{{ product.min_stock_level }}</td><td><span class="badge text-bg-danger">Cần nhập thêm</span></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-5">Không có sản phẩm nào sắp hết.</td></tr>{% endfor %}</tbody></table></div>{% include 'partials/pagination.html' with page_obj=page_obj %}</div>
+{% endblock %}

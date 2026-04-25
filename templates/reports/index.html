@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Báo cáo{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Trung tâm báo cáo</h1><p>Xuất dữ liệu XLSX nhanh cho nhập, xuất, tồn, cảnh báo và top sản phẩm.</p></div></div>
+<div class="row g-3">
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:inbound' %}"><h3>Báo cáo nhập kho</h3><p>Theo thời gian, có xuất XLSX.</p></a></div>
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:outbound' %}"><h3>Báo cáo xuất kho</h3><p>Theo thời gian, có xuất XLSX.</p></a></div>
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:stock' %}"><h3>Báo cáo tồn kho</h3><p>Tồn theo kho và sản phẩm.</p></a></div>
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:low_stock' %}"><h3>Báo cáo hàng sắp hết</h3><p>Dễ nhập hàng bổ sung.</p></a></div>
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:expiry' %}"><h3>Báo cáo sắp hết hạn</h3><p>Theo lô hàng và hạn dùng.</p></a></div>
+  <div class="col-md-6 col-xl-4"><a class="panel-card report-link" href="{% url 'reports:top_products' %}"><h3>Top sản phẩm tồn nhiều</h3><p>Phục vụ phân tích tồn kho.</p></a></div>
+</div>
+{% endblock %}

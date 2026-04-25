@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load app_extras %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>Danh sách dữ liệu có hỗ trợ tìm kiếm, lọc và phân trang.</p>
+  </div>
+  {% if create_url_name %}
+  <a class="btn btn-primary" href="{% url create_url_name %}"><i class="bi bi-plus-circle"></i> Thêm mới</a>
+  {% endif %}
+</div>
+
+<div class="panel-card">
+  <form class="row g-2 mb-3">
+    <div class="col-md-5"><input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Tìm kiếm..."></div>
+    {% if categories %}
+      <div class="col-md-3">
+        <select class="form-select" name="category">
+          <option value="">Tất cả danh mục</option>
+          {% for category in categories %}
+            <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" name="status">
+          <option value="">Mọi trạng thái</option>
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Đang hoạt động</option>
+          <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Ngừng kinh doanh</option>
+        </select>
+      </div>
+    {% endif %}
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table align-middle table-hover">
+      <thead>
+        <tr>
+          {% for header, attr in columns %}<th>{{ header }}</th>{% endfor %}
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr>
+          {% for header, attr in columns %}
+            <td>
+              {% with value=obj|get_attr:attr %}
+                {% if attr == 'is_active' %}
+                  {% if value %}<span class="badge text-bg-success">Đang hoạt động</span>{% else %}<span class="badge text-bg-secondary">Ngừng</span>{% endif %}
+                {% else %}
+                  {{ value }}
+                {% endif %}
+              {% endwith %}
+            </td>
+          {% endfor %}
+          <td class="text-end text-nowrap">
+            {% if detail_url_name %}<a class="btn btn-sm btn-light" href="{% url detail_url_name obj.pk %}">Xem</a>{% endif %}
+            {% if update_url_name %}<a class="btn btn-sm btn-primary" href="{% url update_url_name obj.pk %}">Sửa</a>{% endif %}
+            {% if delete_url_name %}
+            <form class="d-inline" method="post" action="{% url delete_url_name obj.pk %}" onsubmit="return confirm('Bạn chắc chắn muốn xóa?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{{ columns|length|add:1 }}" class="text-center text-muted py-5">Chưa có dữ liệu.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

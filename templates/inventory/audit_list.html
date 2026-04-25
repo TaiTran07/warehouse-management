@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Kiểm kê{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Phiếu kiểm kê</h1><p>So sánh tồn hệ thống với số lượng thực tế và sinh điều chỉnh.</p></div><a class="btn btn-primary" href="{% url 'inventory:audit_create' %}">Tạo phiếu kiểm kê</a></div>
+<div class="panel-card">
+  <form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Tìm mã phiếu hoặc tên kho"></div><div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div></form>
+  <div class="table-responsive"><table class="table align-middle table-hover"><thead><tr><th>Mã phiếu</th><th>Kho</th><th>Ngày kiểm kê</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead><tbody>{% for audit in page_obj %}<tr><td>{{ audit.code }}</td><td>{{ audit.warehouse.name }}</td><td>{{ audit.audit_date|date:'d/m/Y' }}</td><td><span class="badge {% if audit.status == 'confirmed' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ audit.get_status_display }}</span></td><td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'inventory:audit_detail' audit.pk %}">Xem</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-5">Chưa có phiếu kiểm kê.</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ title }}</h1><p>Điền đầy đủ thông tin và lưu dữ liệu.</p></div></div>
+<div class="panel-card">
+  <form method="post" enctype="multipart/form-data" class="row g-3">{% csrf_token %}
+    {% for field in form %}
+    <div class="col-md-6">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary">Lưu dữ liệu</button>
+      <a class="btn btn-light" href="javascript:history.back()">Quay lại</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard quản lý kho</h1>
+    <p>Tổng quan nhanh về nhập - xuất - tồn, cảnh báo tồn kho thấp và hạn sử dụng.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{% url 'inventory:purchase_create' %}"><i class="bi bi-plus-circle"></i> Tạo phiếu nhập</a>
+    <a class="btn btn-dark" href="{% url 'inventory:issue_create' %}"><i class="bi bi-plus-circle"></i> Tạo phiếu xuất</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Tổng sản phẩm</span><h3>{{ stats.products }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Tổng tồn kho</span><h3>{{ stats.stock_items }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Phiếu nhập</span><h3>{{ stats.purchase_receipts }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Phiếu xuất</span><h3>{{ stats.sales_issues }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card accent-danger"><span>Hàng sắp hết</span><h3>{{ stats.low_stock }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card accent-warning"><span>Sắp hết hạn</span><h3>{{ stats.expiring }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Nhà cung cấp</span><h3>{{ stats.suppliers }}</h3></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat-card"><span>Khách hàng</span><h3>{{ stats.customers }}</h3></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-8 col-lg-7">
+    <div class="panel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="panel-title">Biểu đồ nhập / xuất 7 ngày gần nhất</h2>
+          <p class="panel-subtitle">Số lượng hàng đã xử lý theo ngày.</p>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="movementChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4 col-lg-5">
+    <div class="panel-card h-100">
+      <h2 class="panel-title">Sản phẩm tồn nhiều nhất</h2>
+      <div class="list-group list-group-flush mt-3">
+        {% for product in top_stock_products %}
+        <div class="list-group-item px-0 border-0 d-flex justify-content-between align-items-center bg-transparent">
+          <div>
+            <strong>{{ product.name }}</strong>
+            <div class="text-muted small">{{ product.sku }}</div>
+          </div>
+          <span class="badge text-bg-primary rounded-pill">{{ product.current_stock }}</span>
+        </div>
+        {% empty %}
+        <div class="text-muted">Chưa có dữ liệu.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="panel-title">Hàng sắp hết</h2>
+        <a href="{% url 'inventory:low_stock' %}" class="small">Xem tất cả</a>
+      </div>
+      {% for product in low_stock_products %}
+        <div class="alert-item danger">
+          <div>
+            <strong>{{ product.name }}</strong>
+            <div class="small text-muted">Tối thiểu {{ product.min_stock_level }} | Hiện tại {{ product.current_stock }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state-inline">Không có sản phẩm nào đang xuống mức cảnh báo.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="panel-title">Lô sắp hết hạn</h2>
+        <a href="{% url 'inventory:expiry_alerts' %}" class="small">Xem tất cả</a>
+      </div>
+      {% for batch in expiring_batches %}
+        <div class="alert-item warning">
+          <div>
+            <strong>{{ batch.product.name }}</strong>
+            <div class="small text-muted">Lô {{ batch.batch_number }} · {{ batch.warehouse.name }}</div>
+          </div>
+          <div class="text-end small">
+            <div>{{ batch.expiry_date|date:'d/m/Y' }}</div>
+            <div class="text-muted">SL: {{ batch.quantity }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state-inline">Chưa có lô hàng nào cần cảnh báo.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="panel-title">Hoạt động gần đây</h2>
+      </div>
+      {% for log in recent_activities %}
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div>
+            <div class="fw-semibold">{{ log.action }}</div>
+            <div class="small text-muted">{{ log.description }} · {{ log.created_at|date:'d/m H:i' }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state-inline">Chưa có hoạt động nào.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ inbound_series|json_script:"chart-inbound-data" }}
+{{ outbound_series|json_script:"chart-outbound-data" }}
+
+<script>
+  const movementChartEl = document.getElementById('movementChart');
+
+  if (movementChartEl) {
+    const labels = JSON.parse(
+      document.getElementById('chart-labels-data').textContent
+    );
+    const inboundData = JSON.parse(
+      document.getElementById('chart-inbound-data').textContent
+    );
+    const outboundData = JSON.parse(
+      document.getElementById('chart-outbound-data').textContent
+    );
+
+    new Chart(movementChartEl, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Nhập kho',
+            data: inboundData,
+            tension: 0.35,
+            borderWidth: 3,
+            fill: false
+          },
+          {
+            label: 'Xuất kho',
+            data: outboundData,
+            tension: 0.35,
+            borderWidth: 3,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'center'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

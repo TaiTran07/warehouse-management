@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ title }}</h1><p>Xem nhanh trên web hoặc xuất file XLSX.</p></div></div>
+<div class="panel-card">
+  <form class="row g-2 mb-3">
+    {% if kind == 'inbound' or kind == 'outbound' %}
+      <div class="col-md-3"><input type="date" class="form-control" name="start" value="{{ request.GET.start }}"></div>
+      <div class="col-md-3"><input type="date" class="form-control" name="end" value="{{ request.GET.end }}"></div>
+    {% endif %}
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary">Lọc</button></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary" name="export" value="xlsx">Xuất XLSX</button></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      {% if kind == 'inbound' %}
+        <thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Kho</th><th>Trạng thái</th><th>Tổng tiền</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.code }}</td><td>{{ row.receipt_date|date:'d/m/Y' }}</td><td>{{ row.supplier.name }}</td><td>{{ row.warehouse.name }}</td><td>{{ row.get_status_display }}</td><td>{{ row.total_amount }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% elif kind == 'outbound' %}
+        <thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Khách hàng</th><th>Kho</th><th>Trạng thái</th><th>Tổng tiền</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.code }}</td><td>{{ row.issue_date|date:'d/m/Y' }}</td><td>{{ row.customer.name }}</td><td>{{ row.warehouse.name }}</td><td>{{ row.get_status_display }}</td><td>{{ row.total_amount }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% elif kind == 'stock' %}
+        <thead><tr><th>Kho</th><th>SKU</th><th>Sản phẩm</th><th>Số lượng</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.warehouse.name }}</td><td>{{ row.product.sku }}</td><td>{{ row.product.name }}</td><td>{{ row.quantity }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% elif kind == 'low_stock' %}
+        <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Tồn hiện tại</th><th>Mức tối thiểu</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.sku }}</td><td>{{ row.name }}</td><td>{{ row.current_stock }}</td><td>{{ row.min_stock_level }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% elif kind == 'expiry' %}
+        <thead><tr><th>Kho</th><th>Sản phẩm</th><th>Lô</th><th>Hạn dùng</th><th>Số lượng</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.warehouse.name }}</td><td>{{ row.product.name }}</td><td>{{ row.batch_number }}</td><td>{{ row.expiry_date|date:'d/m/Y' }}</td><td>{{ row.quantity }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% else %}
+        <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Tồn hiện tại</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.sku }}</td><td>{{ row.name }}</td><td>{{ row.current_stock }}</td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted py-5">Không có dữ liệu.</td></tr>{% endfor %}</tbody>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Cảnh báo hạn sử dụng{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Cảnh báo hạn sử dụng</h1><p>Cấu hình hiện tại đang cảnh báo trước {{ warning_days }} ngày.</p></div></div>
+<div class="panel-card">
+  <div class="d-flex gap-2 mb-3"><a class="btn {% if state == 'warning' %}btn-primary{% else %}btn-light{% endif %}" href="?state=warning">Sắp hết hạn</a><a class="btn {% if state == 'expired' %}btn-primary{% else %}btn-light{% endif %}" href="?state=expired">Đã hết hạn</a></div>
+  <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Kho</th><th>Sản phẩm</th><th>Lô</th><th>Hạn sử dụng</th><th>Số lượng</th><th>Trạng thái</th></tr></thead><tbody>{% for batch in page_obj %}<tr><td>{{ batch.warehouse.name }}</td><td>{{ batch.product.name }}</td><td>{{ batch.batch_number }}</td><td>{{ batch.expiry_date|date:'d/m/Y' }}</td><td>{{ batch.quantity }}</td><td>{% if state == 'expired' %}<span class="badge text-bg-danger">Đã hết hạn</span>{% else %}<span class="badge text-bg-warning">Sắp hết hạn</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">Không có lô hàng phù hợp.</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'partials/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}
